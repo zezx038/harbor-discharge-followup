@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Discharge follow-up{% endblock %} · Harbor</title>
+<link rel="stylesheet" href="/assets/app.css"></head>
+<body>
+<header><div class="wrap row">
+<a class="brand" href="/"><svg aria-hidden="true" viewBox="0 0 40 40" width="35" height="35"><rect width="40" height="40" rx="12" fill="#a4f0cb"/><path d="M9 20h9v-9h5v9h8M8 25q6-4 12 0t12 0M8 30q6-4 12 0t12 0" fill="none" stroke="#104d43" stroke-width="3"/></svg>Harbor</a>
+{% if user %}<nav><a href="/">Worklist</a><a href="/log">Activity</a></nav>
+<form action="/logout" method="post" class="row account"><input type="hidden" name="csrf" value="{{user.csrf}}"><span>{{user.username}}</span><button>Sign out</button></form>{% endif %}
+</div></header>
+<div class="banner">Synthetic demo only &nbsp; · &nbsp; No clinical or billing use &nbsp; · &nbsp; Never enter real patient information</div>
+<main class="wrap">{% block content %}{% endblock %}</main>
+<footer class="wrap">Harbor &nbsp; / &nbsp; Discharge follow-up &nbsp; · &nbsp; Local demonstration</footer></body></html>

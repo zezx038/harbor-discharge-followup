@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row spread heading">
+<div><div class="eyebrow">{{today.strftime('%A, %B %d')}} · {{cfg.dates.zone}}</div>
+<h1>Discharge follow-up</h1><p>Prioritize calls, record attempts and resolve exceptions.</p></div>
+<a href="#intake" class="button">＋ Add notice</a></div>
+{% set names={'active':'Active visits','overdue':'Overdue','priority':'Due today or priority','review':'Review & coordination','history':'Inactive visits'} %}
+<div class="metrics">
+{% for key,name in names.items() %}<a class="metric {{key}}" href="/?tab={{key}}" {% if tab==key %}aria-current="page"{% endif %}><span>{{name}}</span><strong>{{counts[key]}}</strong></a>{% endfor %}
+</div>
+<section class="card table-card">
+<div class="row spread toolbar"><h2>{{names[tab]}}</h2>
+<form method="get" class="row search"><input type="hidden" name="tab" value="{{tab}}"><input type="search" name="q" aria-label="Search synthetic visits" value="{{q}}" placeholder="Name, ID or visit"><button class="pale">Search</button>{% if q %}<a href="/?tab={{tab}}">Clear</a>{% endif %}</form></div>
+{% if rows %}<div class="scroll"><table>
+<thead><tr><th>Patient / visit</th><th>Status</th><th>Discharge</th><th>Target</th><th>Due date</th><th>Attempts</th><th></th></tr></thead>
+<tbody>{% for r in rows %}<tr>
+<td><a class="name" href="/visit/{{r.id}}">{{r.label}}</a><small>{{r.mrn}} · {{r.visit}}</small></td>
+<td><span class="tag {{r.status.split()[0]}}">{{r.status|capitalize}}</span>
+{% if r.late %}<small>Notice late</small>{% endif %}{% if r.state=='unreachable' %}<small>Unreachable</small>{% endif %}</td>
+{% for v in [r.discharged,r.target,r.due] %}<td data-caption="{{['Discharge','Target','Due date'][loop.index0]}}">{{v.strftime('%b %d, %Y') if v else '—'}}
+{% if loop.last and r.due and r.policy.show_workday and r.workday!=r.due %}<small>Last workday {{r.workday.strftime('%b %d')}}</small>{% endif %}</td>{% endfor %}
+<td data-caption="Attempts">{{r.attempts}}</td><td><a href="/visit/{{r.id}}" aria-label="Open {{r.visit}}">View →</a></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">{% if tab=='review' and issues %}Review unmatched notices below.{% else %}No visits match this view.{% endif %}</p>{% endif %}</section>
+{% if issues %}<section class="card"><h2>Notices needing review · {{issues|length}}</h2>
+<p>These notices count separately from visits. Check the synthetic source and resubmit corrections with a new message ID. A new discharge after cancellation needs a new visit ID.</p>
+{% for i in issues %}<article><b>{{i.issue}}</b>{% if i.disputed_admission %}<p>Reported admission {{i.disputed_admission}}. Verify against the source. For a distinct admission use a new visit ID. After resolving, submit a verified correction for each held discharge.</p>{% endif %}<small>{{i.facility}} · {{i.mrn}} · {{i.visit}} · {{i.kind}} · {{i.message_id}}</small>
+<details><summary>Resolve with a reason</summary>
+<p>Only dismiss an incorrect or superseded notice. This stops automatic matching of a pending update. Existing visits stay unchanged.</p>
+<form method="post" action="/resolve"><input type="hidden" name="csrf" value="{{user.csrf}}">
+<input type="hidden" name="facility" value="{{i.facility}}"><input type="hidden" name="message_id" value="{{i.message_id}}">
+<label>Resolution reason<input name="reason" required maxlength="300"></label><button>Resolve notice</button></form></details></article>{% endfor %}</section>{% endif %}
+<section class="card" id="intake"><div class="eyebrow">Synthetic intake</div><h2>Add or correct a notice</h2>
+<p>Use a new visit ID for a new discharge. A correction requires the existing ID and the full corrected date and disposition. For a readmission use the admission date and the new visit ID.</p>
+<form action="/intake" method="post"><input type="hidden" name="csrf" value="{{user.csrf}}"><input type="hidden" name="format" value="manual">
+<div class="fields"><label>Demo patient<select name="patient" required><option value="">Choose a patient</option>{% for p in patients %}<option value="{{p.id}}">{{p.label}} · {{p.mrn}}</option>{% endfor %}</select></label>
+<label>Event<select name="event"><option value="A03">Discharge</option><option value="A08">Correction</option><option value="A13">Cancellation</option><option value="A01">Readmission</option></select></label>
+<label>Visit ID<input name="visit" required pattern="[A-Za-z0-9._\-]{1,64}" maxlength="64"></label>
+<label>Event date<input type="date" name="date" max="{{today}}"></label>
+<label>Disposition<select name="disposition" required><option value="">Select disposition</option><option value="01">Home</option><option value="03">Facility transfer</option><option value="99">Unknown</option></select></label></div>
+<button>Record notice</button></form>
+<details><summary>Import an HL7 test message</summary><form method="post" action="/intake" enctype="multipart/form-data">
+<input type="hidden" name="csrf" value="{{user.csrf}}"><label>Single synthetic ADT message, up to 64 KiB<textarea name="raw" rows="4" maxlength="65536"></textarea></label>
+<label>Or upload one synthetic message file instead<input name="upload" type="file" accept=".hl7,.txt"></label><button>Import message</button></form></details>
+</section>
+<details class="card"><summary>Demo deadline settings</summary><p>{{cfg.dates.due_days}} calendar days until due · {{cfg.dates.target_days}} business days to target · {{cfg.unreachable_after}} failed attempts before flagging unreachable. Holidays are listed in practice.toml.</p><p>These are configurable workflow assumptions. Staff decide what follow-up is appropriate.</p></details>
+{% endblock %}

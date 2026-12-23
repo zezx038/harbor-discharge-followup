@@ -1,0 +1,4 @@
+{% for e in events %}<article><b>{{e.event|replace('_',' ')|capitalize}}</b><small>{{e.stamp.strftime('%Y-%m-%d %H:%M:%S')}} UTC · {{e.actor}} {% if e.episode %} · <a href="/visit/{{e.episode}}">Visit #{{e.episode}}</a>{% endif %}</small>
+{% if e.details.reason %}<p>{{e.details.reason}}</p>{% endif %}
+{% if e.details.previous and e.event=='Dates corrected' %}<p>Due date changed from {{e.details.previous.due}} to {{e.details.due}}.</p>{% endif %}
+{% if e.details %}<details><summary>Details</summary><pre>{{e.details|tojson(indent=2)}}</pre></details>{% endif %}</article>{% endfor %}

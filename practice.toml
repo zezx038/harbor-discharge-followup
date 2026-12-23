@@ -1,0 +1,9 @@
+# Synthetic demo settings. A policy snapshot is saved with each accepted discharge.
+zone = "America/Chicago"
+holidays = ["2027-01-01", "2027-01-18", "2027-05-31", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"]
+due_days = 7
+target_days = 2
+show_workday = true
+mark_late = true
+unreachable_after = 2
+transfer_codes = ["02", "03", "04", "05", "62"]

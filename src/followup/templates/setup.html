@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Set up Harbor{% endblock %}
+{% block content %}
+<section class="card login"><div class="eyebrow">First sign-in &middot; This computer</div>
+<h1>Welcome to Harbor</h1>
+<p>Choose a password for your local <b>reviewer</b> account. You will use it to return to the same worklist.</p>
+{% if error %}<p role="alert">{{error}}</p>{% endif %}
+<form method="post" action="/setup">
+<input type="hidden" name="csrf" value="{{csrf}}">
+<label>Username<input name="name" value="reviewer" autocomplete="username" readonly></label>
+<label>New password &middot; 12 characters or more<input type="password" name="password" required minlength="12" maxlength="256" autocomplete="new-password" autofocus></label>
+<label>Repeat password<input type="password" name="repeat" required minlength="12" maxlength="256" autocomplete="new-password"></label>
+<button>Create account &amp; open worklist &rarr;</button></form></section>
+{% endblock %}

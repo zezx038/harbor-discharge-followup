@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Visit {{row.visit}}{% endblock %}
+{% block content %}
+<a href="/">← Worklist</a>
+<div class="heading"><div class="eyebrow">{{row.facility}} · {{row.mrn}} · Visit {{row.visit}}</div><h1>{{row.label}}</h1>
+<span class="tag {{row.status.split()[0]}}">{{row.status|capitalize}}</span> <span>{{row.state|capitalize}} · {{row.attempts}} {{'attempt' if row.attempts==1 else 'attempts'}}{% if row.late %} · Notice late{% endif %}</span></div>
+<div class="split"><div>
+<section class="card"><h2>Follow-up dates</h2>
+<dl>{% for name,value in [('Discharge',row.discharged),('Contact target',row.target),('Due date',row.due)] %}<dt>{{name}}</dt><dd>{{value or 'Needs review'}}</dd>{% endfor %}
+{% if row.due and row.policy.show_workday and row.workday!=row.due %}<dt>Last working day</dt><dd>{{row.workday}}</dd>{% endif %}
+<dt>Notice received (UTC)</dt><dd>{{row.received.strftime('%Y-%m-%d %H:%M')}}</dd></dl>
+<details><summary>Policy used for this visit</summary>
+<p>{{row.policy.zone}} · {{row.policy.due_days}} calendar days due · {{row.policy.target_days}} business days target</p>
+<p>Holidays: {{row.policy.holidays|join(', ') or 'None'}}</p>
+<a rel="noreferrer" href="{{row.policy.source_url}}">CMS reference</a> · checked {{row.policy.source_checked}}<p>{{row.policy.assumptions}}</p></details></section>
+<section class="card"><h2>Staff actions</h2>
+{% if row.contactable %}
+<form method="post"><input type="hidden" name="version" value="{{row.version}}"><input type="hidden" name="csrf" value="{{user.csrf}}">
+<label>Outcome<select name="action" required><option value="">Choose an outcome</option><option value="voicemail">Left voicemail</option><option value="no_answer">No answer</option><option value="contacted">Contact confirmed</option></select></label>
+<label>Optional synthetic note<input name="note" maxlength="300"></label><button>Log attempt</button></form>
+{% elif row.state=="coordination" %}<p>Facility transfer. Coordinate separately. No home contact prompt.</p>
+{% elif row.state=="review" %}<p>Check unresolved notices, the discharge date and the disposition. Submit a verified correction from the worklist.</p>
+{% else %}<p>No contact prompt for this visit.</p>{% endif %}
+{% if row.active %}<details><summary>Close with a reason</summary><form method="post"><input type="hidden" name="version" value="{{row.version}}"><input type="hidden" name="csrf" value="{{user.csrf}}">
+<label>Reason<input name="note" required maxlength="300"></label><button name="action" value="close">Close visit</button></form></details>{% endif %}
+{% if not row.deceased %}<details><summary>Record death for this demo patient</summary><form method="post"><input type="hidden" name="version" value="{{row.version}}"><input type="hidden" name="csrf" value="{{user.csrf}}"><label>Stops all prompts for this patient. Type DECEASED to confirm<input name="note" required pattern="DECEASED"></label><button class="danger" name="action" value="deceased">Confirm death</button></form></details>{% endif %}
+</section></div><section class="card"><h2>Visit history</h2>{% include 'events.html' %}</section></div>
+{% endblock %}

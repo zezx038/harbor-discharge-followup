@@ -1,0 +1,31 @@
+[project]
+name = "discharge-followup"
+version = "0.0.0"
+description = "Self-hosted discharge follow-up worklist (synthetic demonstration)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.34,<1",
+    "httpx>=0.28,<1",
+    "psycopg[binary]>=3.2,<4",
+    "jinja2>=3.1,<4",
+    "python-multipart>=0.0.20,<1",
+    "argon2-cffi>=23,<26",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.package-data]
+followup = ["templates/*.html", "static/*.css", "schema.sql"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "ASYNC", "UP"]

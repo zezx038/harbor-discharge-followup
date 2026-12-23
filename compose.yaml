@@ -1,0 +1,59 @@
+name: discharge-demo
+services:
+  db:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run scripts/configure.py}
+      APP_PASSWORD: ${APP_PASSWORD:?missing app secret}
+      FHIR_PASSWORD: ${FHIR_PASSWORD:?missing FHIR secret}
+    volumes:
+      - demo_pg:/var/lib/postgresql/data
+      - ./scripts/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    networks: [default]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
+      interval: 4s
+      timeout: 4s
+      retries: 20
+  hapi:
+    image: hapiproject/hapi@sha256:08afec00897a5813b165ff2e8b03ca075986493518bd7a279b9f7c0b89de152f
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [default]
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms256m -Xmx1250m -XX:ActiveProcessorCount=3"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/fhir
+      SPRING_DATASOURCE_USERNAME: fhir
+      SPRING_DATASOURCE_PASSWORD: ${FHIR_PASSWORD}
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+      HIBERNATE_DIALECT: ca.uhn.fhir.jpa.model.dialect.HapiFhirPostgresDialect
+      SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: ca.uhn.fhir.jpa.model.dialect.HapiFhirPostgresDialect
+      HAPI_FHIR_FHIR_VERSION: R4
+      HAPI_FHIR_SERVER_ADDRESS: http://127.0.0.1:58080/fhir
+      HAPI_FHIR_ALLOW_EXTERNAL_REFERENCES: "false"
+      HAPI_FHIR_ALLOW_MULTIPLE_DELETE: "false"
+    healthcheck:
+      test: ["CMD", "java", "-cp", "/app", "HealthCheck"]
+      start_period: 100s
+      interval: 25s
+      timeout: 12s
+      retries: 6
+  gateway:
+    image: haproxy:3.2-alpine@sha256:b0277d2d1dd31051fc74fe5f81b3ed1c9df10046b43a5ec3cf7eb3ce1e7a7d62
+    depends_on:
+      hapi:
+        condition: service_healthy
+    networks: [local, default]
+    ports: ["127.0.0.1:55432:5432", "127.0.0.1:58080:8080"]
+    volumes:
+      - ./scripts/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+networks:
+  default:
+    internal: true
+  local: {}
+volumes:
+  demo_pg:

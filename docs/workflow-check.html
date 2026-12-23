@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>What happens after discharge? · Harbor workflow review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f5;color:#143831;font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+main,header>div,footer{width:min(930px,91%);margin:auto}header{background:#103e38;color:white;padding:18px 0}.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header strong{font-size:21px;letter-spacing:-.7px}header small{color:#c8eddf}h1,h2,h3,p{margin:0}h1,h2{line-height:1.15;letter-spacing:-1px}h1{font-size:clamp(31px,4.6vw,44px);margin:28px 0 12px}h2{font-size:clamp(23px,3vw,31px);margin:4px 0 16px}h3{font-size:18px;margin-bottom:6px}p{max-width:75ch}button,summary{cursor:pointer;font:600 15px/1.36 "Segoe UI",system-ui,sans-serif}button{border:1px solid #c4d6cf;color:#155447;padding:11px 17px;border-radius:10px;background:white}button:hover,summary:hover{text-decoration:underline}button:focus-visible,summary:focus-visible{outline:3px solid #4491b4;outline-offset:3px}button[aria-current],.next{color:white;background:#106353;border-color:#106353}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 14px}nav button{flex-grow:1}section{padding:clamp(18px,4vw,34px);border:1px solid #d2e0d9;background:white;border-radius:18px;box-shadow:0 6px 20px #193a2b05}
+.label{font-size:12px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:#226558}
+.events{padding:0;list-style:none;border-top:1px solid #dce6e0;margin:16px 0 22px}.events li{padding:11px 0;display:grid;grid-template-columns:82px 1fr;gap:10px;border-bottom:1px solid #dce6e0}time{font-weight:600;color:#41695e;font-variant-numeric:tabular-nums}.ask{font-size:19px;font-weight:600;line-height:1.4}
+details{margin-top:18px;background:#ebf5f0;border-radius:12px;padding:16px 19px}summary{color:#105a48}details p{margin:12px 0 0}.probe{padding-top:10px;border-top:1px solid #c3dbd1;color:#155347}.source{margin:14px 0;color:#4b675e;font-size:14px}footer{margin:20px auto;padding-bottom:26px;color:#48635c;font-size:14px}
+[hidden]{display:none!important}.cards{display:grid;gap:12px;margin-top:14px}.cards>div{background:#f3f7f5;border-radius:12px;padding:16px 19px}
+@media(max-width:530px){nav button{flex:1 1 42%}.events li{grid-template-columns:65px 1fr}button{padding:10px}.line{gap:8px}}
+@media print{body{font-size:11pt;background:white}header,nav,footer,.line.controls,summary{display:none!important}section[hidden]{display:block!important}section{margin:12px 0;box-shadow:none;break-inside:avoid}details{padding:6px}h1{font-size:24px}}
+</style></head>
+<body><header><div class="line"><strong>Harbor &nbsp; / &nbsp; Workflow review</strong><small>3 fictional cases &nbsp; · &nbsp; About 10 minutes</small></div></header>
+<main>
+<h1>What happens after discharge?</h1>
+<p>Start with your own process. Who sees a notice first, where do they record it, and how does the next person know what’s left? Use the examples below. Please leave out patient details.</p>
+<nav aria-label="Cases"><button aria-current="step">1 &nbsp; Repeat notices</button><button>2 &nbsp; Cancellation</button><button>3 &nbsp; Callback</button><button>4 &nbsp; Debrief</button></nav>
+<section><div class="label">Case 1 of 3 &nbsp; · &nbsp; Visit H-101</div><h2 tabindex="-1">How many calls are waiting?</h2>
+<ul class="events"><li><time>8:05 AM</time><span>A hospital sends a discharge notice for visit H-101.</span></li><li><time>8:07 AM</time><span>The same message arrives again with the same message ID.</span></li><li><time>8:25 AM</time><span>A third notice has a new message ID. The hospital, patient ID, visit, discharge date and disposition all match.</span></li></ul>
+<p class="ask">What would your team see? How would someone on the next shift know these refer to one visit?</p>
+<details><summary>Reveal what Harbor did</summary><p>Three deliveries produced one visit. A repeated message and an identical discharge with a new message ID both left the original work item in place.</p><p class="probe">Would this remove a task you perform today, or does your current system already do it? What happens when the identifiers don’t match?</p></details></section>
+<section hidden><div class="label">Case 2 of 3 &nbsp; · &nbsp; Visit H-102</div><h2 tabindex="-1">The cancellation arrives first</h2>
+<ul class="events"><li><time>9:10 AM</time><span>A cancellation arrives for visit H-102. Your system hasn’t received its discharge notice yet.</span></li><li><time>9:40 AM</time><span>The original discharge notice arrives late, with the same identifiers.</span></li></ul>
+<p class="ask">What would your tracker show at each point? Who would catch an outdated task before anyone called?</p>
+<details><summary>Reveal what Harbor did</summary><p>Harbor held the unmatched cancellation for review. When the discharge arrived, the visit was marked cancelled. It had no call button.</p><p class="probe">Does this order of events occur in your workflow? If it rarely happens, which exception takes more time?</p></details></section>
+<section hidden><div class="label">Case 3 of 3 &nbsp; · &nbsp; Visit H-103</div><h2 tabindex="-1">Reached, with a question still open</h2>
+<ul class="events"><li><time>2:20 PM</time><span>A coordinator reaches a patient. The patient asks for a callback about an unresolved question.</span></li><li><time>2:25 PM</time><span>The coordinator records successful contact and writes the callback request in a note.</span></li><li><time>3:00 PM</time><span>The coordinator leaves for the day. Another team member takes over.</span></li></ul>
+<p class="ask">Where does the next person see the callback? Who owns it and how will the original coordinator know it was completed?</p>
+<details><summary>Reveal what Harbor did</summary><p>Harbor saved the note in visit history. The visit disappeared from both the active list and review. It created no separate callback task.</p><p class="probe">Should the work continue in your health record, here, or somewhere else? Which step would you want to eliminate?</p></details></section>
+<section hidden><div class="label">Debrief &nbsp; · &nbsp; Ask before proposing features</div><h2 tabindex="-1">What would this replace?</h2>
+<div class="cards"><div><h3>Find the actual bottleneck</h3><p>Think about the last time follow-up slipped. Without naming anyone, where did it break down? How often has that happened in the last month?</p></div>
+<div><h3>Identify the person doing the work</h3><p>Who watches the list, who covers absences, and which situations actually need a physician? What would the physician want to see?</p></div>
+<div><h3>Count the extra steps</h3><p>The demo takes manual entry or one synthetic test message at a time. It has no live connection to your record system. What would you still have to enter twice? Could any existing list be retired?</p></div>
+<div><h3>Ask for a concrete next step</h3><p>Would you spend 20 minutes comparing fictional cases in your usual process and a prototype? If so, who else needs to attend? If you would pass, what makes the effort hard to justify?</p></div></div></section>
+<div class="line controls" style="margin-top:18px"><button id="back" hidden>← Previous</button><button id="next" class="next" style="margin-left:auto">Next case →</button></div>
+<p class="source">This walkthrough illustrates behavior verified with synthetic tests on the Harbor synthetic demo. Times and visit IDs are illustrative. It runs offline, accepts no patient information and saves no responses.</p></main>
+<footer>For workflow research only. No clinical or billing use.</footer>
+<script>
+const tabs=Array.from(document.querySelectorAll('nav button')),steps=Array.from(document.querySelectorAll('section')),back=document.querySelector('#back'),next=document.querySelector('#next');let active=0;
+function go(i){active=i;tabs.forEach((b,j)=>{if(i===j)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');steps[j].hidden=i!==j;});back.hidden=i===0;next.textContent=['Next case →','Next case →','Debrief →','Start again ↺'][i];steps[i].querySelector('h2').focus({preventScroll:true});window.scrollTo(0,0)}
+tabs.forEach((b,i)=>b.onclick=()=>go(i));back.onclick=()=>go(Math.max(0,active-1));next.onclick=()=>{if(active===3)document.querySelectorAll('details').forEach(d=>d.open=false);go((active+1)%4)}
+</script></body></html>
